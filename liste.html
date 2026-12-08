@@ -1,0 +1,50 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=4">
+<p><a href="index.html">← Alle Rezepte</a></p>
+<h1>Wochenliste</h1>
+<p class="hint" id="leer">Noch leer. Öffne ein Rezept und tippe auf „Zur Wochenliste hinzufügen“.</p>
+<div id="inhalt">
+<div id="rezepte"></div>
+<h2>Einkaufen</h2>
+<ul id="zutaten"></ul>
+<p class="hint">Abgehakte Zutaten kommen nicht auf die Liste. Personenzahl änderst du im jeweiligen Rezept.</p>
+<div class="actions"><button id="erinnern">In Erinnerungen speichern</button><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
+<div class="actions"><button class="leise" id="leeren">Wochenliste leeren</button></div>
+<p class="hint" id="status" role="status"></p>
+<p class="hint"><a href="hilfe.html">„In Erinnerungen speichern“ einrichten</a></p>
+</div>
+<script src="rezepte.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script>
+let posten = [];
+const liste = () => posten.filter(p => !laden("wochehaken", {})[p.key]).map(p => text(p.menge, p.einheit, p.name)).join("\n");
+function zeigen() {
+  const woche = laden("woche", {}), gewaehlt = REZEPTE.filter(r => r.id in woche), summe = new Map();
+  for (const r of gewaehlt) {
+    const z = zustand(r);
+    for (const x of r.zutaten.filter(x => !z.hat(x))) {
+      const [m, einheit, name] = x, key = einheit + " " + name;
+      const p = summe.get(key) || {key, einheit, name, menge: 0};
+      p.menge += m * z.n / r.personen; summe.set(key, p);
+    }
+  }
+  posten = [...summe.values()];
+  $("leer").hidden = gewaehlt.length > 0;
+  $("inhalt").hidden = gewaehlt.length === 0;
+  $("rezepte").replaceChildren(...gewaehlt.map(r => {
+    const a = document.createElement("a"), n = zustand(r).n;
+    a.className = "card"; a.href = "rezept.html?id=" + r.id;
+    a.textContent = r.name + " (" + n + (n === 1 ? " Person)" : " Personen)");
+    return a;
+  }));
+  const haken = laden("wochehaken", {});
+  $("zutaten").replaceChildren(...posten.map(p => zeileMitHaken(text(p.menge, p.einheit, p.name), !!haken[p.key], an => {
+    const h = laden("wochehaken", {}); h[p.key] = an; sichern("wochehaken", h);
+  })));
+}
+$("leeren").onclick = () => {
+  if (!confirm("Wochenliste wirklich leeren?")) return;
+  sichern("woche", {}); sichern("wochehaken", {}); zeigen();
+};
+ausgeben(liste);
+addEventListener("pageshow", zeigen);
+</script>

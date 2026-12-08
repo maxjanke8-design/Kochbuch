@@ -1,52 +1,54 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=3">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=4">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1 id="name"></h1>
+<div id="inhalt">
 <div class="stepper"><button id="minus" aria-label="weniger">−</button><strong id="anzahl"></strong><button id="plus" aria-label="mehr">+</button></div>
 <ul id="zutaten"></ul>
+<p class="hint">Abgehakte Zutaten hast du schon zu Hause, sie kommen nicht auf die Liste.</p>
+<button class="leise" id="zuruecksetzen">Auswahl zurücksetzen</button>
 <div class="actions"><button id="erinnern">In Erinnerungen speichern</button><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
-<p class="hint" id="status">Abgehakte Zutaten hast du schon zu Hause, sie kommen nicht auf die Liste.</p>
+<div class="actions"><button class="leise" id="sammeln"></button></div>
+<p class="hint" id="status" role="status"></p>
+<p><a href="liste.html">Zur Wochenliste →</a></p>
+<p class="hint"><a href="hilfe.html">„In Erinnerungen speichern“ einrichten</a></p>
 <p class="hint">Beispielmengen, noch nicht das echte Rezept.</p>
-<script src="rezepte.js"></script>
+</div>
+<script src="rezepte.js?v=4"></script>
+<script src="app.js?v=4"></script>
 <script>
-const $ = id => document.getElementById(id);
 const r = REZEPTE.find(x => x.id === new URLSearchParams(location.search).get("id"));
-const vorhanden = new Set();
-let n = r ? r.personen : 0;
-const zeile = ([m, e, z]) => [(m * n / r.personen).toLocaleString("de-DE", {maximumFractionDigits: 1}), e, z].filter(Boolean).join(" ");
-const liste = () => r.zutaten.filter((_, i) => !vorhanden.has(i)).map(zeile).join("\n");
-function zeigen() {
-  $("anzahl").textContent = n + (n === 1 ? " Person" : " Personen");
-  $("zutaten").replaceChildren(...r.zutaten.map((z, i) => {
-    const li = document.createElement("li"), l = document.createElement("label"),
-          c = document.createElement("input"), s = document.createElement("span");
-    c.type = "checkbox"; c.checked = vorhanden.has(i); s.textContent = zeile(z);
-    c.onchange = () => c.checked ? vorhanden.add(i) : vorhanden.delete(i);
-    l.append(c, s); li.append(l); return li;
-  }));
-}
-async function kopieren() {
-  try { await navigator.clipboard.writeText(liste()); $("status").textContent = "Kopiert. In Erinnerungen einfügen."; }
-  catch { $("status").textContent = "Kopieren hat nicht geklappt."; }
-}
 if (r) {
+  let z = zustand(r);
+  const merken = () => sichern("rezept:" + r.id, {n: z.n, haken: z.haken});
+  const liste = () => r.zutaten.filter(x => !z.hat(x)).map(([m, e, name]) => text(m * z.n / r.personen, e, name)).join("\n");
+  function zeigen() {
+    $("anzahl").textContent = z.n + (z.n === 1 ? " Person" : " Personen");
+    $("zutaten").replaceChildren(...r.zutaten.map(x => zeileMitHaken(
+      text(x[0] * z.n / r.personen, x[1], x[2]), z.hat(x), an => { z.haken[x[2]] = an; merken(); })));
+    $("sammeln").textContent = r.id in laden("woche", {}) ? "Von der Wochenliste nehmen" : "Zur Wochenliste hinzufügen";
+  }
   $("name").textContent = r.name;
-  $("minus").onclick = () => { if (n > 1) { n--; zeigen(); } };
-  $("plus").onclick = () => { n++; zeigen(); };
-  $("kopieren").onclick = kopieren;
-  // Startet den Kurzbefehl "Einkaufsliste" auf dem iPhone: ein Eintrag pro Zeile
-  $("erinnern").onclick = () => {
-    if (!liste()) { $("status").textContent = "Alles schon zu Hause."; return; }
-    location.href = "shortcuts://run-shortcut?name=Einkaufsliste&input=text&text=" + encodeURIComponent(liste());
+  $("minus").onclick = () => { if (z.n > 1) { z.n--; merken(); zeigen(); } };
+  $("plus").onclick = () => { z.n++; merken(); zeigen(); };
+  $("zuruecksetzen").onclick = () => { z.n = r.personen; z.haken = {}; merken(); zeigen(); };
+  $("sammeln").onclick = () => {
+    const woche = laden("woche", {}), drin = r.id in woche;
+    if (drin) delete woche[r.id]; else woche[r.id] = true;
+    merken();
+    $("status").textContent = !sichern("woche", woche) ? "Speichern geht in diesem Browser nicht."
+      : drin ? "Von der Wochenliste genommen." : "Steht auf der Wochenliste.";
+    zeigen();
   };
-  $("teilen").onclick = () => navigator.share ? navigator.share({text: liste()}).catch(() => {}) : kopieren();
+  ausgeben(liste);
   // iPhone: Doppeltippen-Zoom bei Plus/Minus unterdrücken, jeder Tipp zählt einmal
   document.querySelector(".stepper").addEventListener("touchend", e => {
     e.preventDefault();
     e.target.closest("button")?.click();
   }, {passive: false});
-  zeigen();
+  // Beim Zurückblättern den gespeicherten Stand neu laden
+  addEventListener("pageshow", () => { z = zustand(r); zeigen(); });
 } else {
   $("name").textContent = "Rezept nicht gefunden";
-  for (const s of document.querySelectorAll(".stepper,.actions,.hint")) s.hidden = true;
+  $("inhalt").hidden = true;
 }
 </script>

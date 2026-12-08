@@ -11,4 +11,6 @@ ul{padding:0} .card{display:block;text-decoration:none}
 #anzahl{min-width:7.5rem;text-align:center} /* Plus bleibt an derselben Stelle */
 button{font:inherit;border:0;border-radius:10px;padding:.7rem 1.1rem;background:var(--accent);color:#fff}
 .actions button{width:100%;margin:.35rem 0}
-label{display:flex;gap:.75rem} input:checked+span{font-weight:600}
+label{display:flex;gap:.75rem} input:checked+span{text-decoration:line-through;color:var(--muted)}
+button.leise{background:var(--card);color:var(--accent)}
+[hidden]{display:none!important}
