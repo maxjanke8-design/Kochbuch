@@ -1,0 +1,42 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css">
+<p><a href="index.html">← Alle Rezepte</a></p>
+<h1 id="name"></h1>
+<div class="stepper"><button id="minus" aria-label="weniger">−</button><strong id="anzahl"></strong><button id="plus" aria-label="mehr">+</button></div>
+<ul id="zutaten"></ul>
+<div class="actions"><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
+<p class="hint" id="status">Abgehakte Zutaten hast du schon zu Hause, sie kommen nicht auf die Liste.</p>
+<p class="hint">Beispielmengen, noch nicht das echte Rezept.</p>
+<script src="rezepte.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const r = REZEPTE.find(x => x.id === new URLSearchParams(location.search).get("id"));
+const vorhanden = new Set();
+let n = r ? r.personen : 0;
+const zeile = ([m, e, z]) => [(m * n / r.personen).toLocaleString("de-DE", {maximumFractionDigits: 1}), e, z].filter(Boolean).join(" ");
+const liste = () => r.zutaten.filter((_, i) => !vorhanden.has(i)).map(zeile).join("\n");
+function zeigen() {
+  $("anzahl").textContent = n + (n === 1 ? " Person" : " Personen");
+  $("zutaten").replaceChildren(...r.zutaten.map((z, i) => {
+    const li = document.createElement("li"), l = document.createElement("label"),
+          c = document.createElement("input"), s = document.createElement("span");
+    c.type = "checkbox"; c.checked = vorhanden.has(i); s.textContent = zeile(z);
+    c.onchange = () => c.checked ? vorhanden.add(i) : vorhanden.delete(i);
+    l.append(c, s); li.append(l); return li;
+  }));
+}
+async function kopieren() {
+  try { await navigator.clipboard.writeText(liste()); $("status").textContent = "Kopiert. In Erinnerungen einfügen."; }
+  catch { $("status").textContent = "Kopieren hat nicht geklappt."; }
+}
+if (r) {
+  $("name").textContent = r.name;
+  $("minus").onclick = () => { if (n > 1) { n--; zeigen(); } };
+  $("plus").onclick = () => { n++; zeigen(); };
+  $("kopieren").onclick = kopieren;
+  $("teilen").onclick = () => navigator.share ? navigator.share({text: liste()}).catch(() => {}) : kopieren();
+  zeigen();
+} else {
+  $("name").textContent = "Rezept nicht gefunden";
+  for (const s of document.querySelectorAll(".stepper,.actions,.hint")) s.hidden = true;
+}
+</script>
