@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:#fff6d6;--card:#fffdf5;--fg:#33281a;--muted:#6f624c;--gruen:#2f5a41;--auf-gruen:#fff;--salbei:#dfe9d6;--honig:#f2b824;--auf-honig:#33281a}
+:root{color-scheme:light dark;--bg:#f7f7f4;--card:#fff;--fg:#33281a;--muted:#6f624c;--gruen:#2f5a41;--auf-gruen:#fff;--salbei:#dfe9d6;--honig:#f2b824;--auf-honig:#33281a}
 @media (prefers-color-scheme:dark){:root{--bg:#211c12;--card:#2e271a;--fg:#f6eeda;--muted:#b9ac90;--gruen:#a5cfae;--auf-gruen:#14261a;--salbei:#2f3d2e;--honig:#f2bd3a;--auf-honig:#241b0c}}
 body{font:17px/1.5 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:32rem;margin:0 auto;padding:1.25rem}
 a{color:var(--gruen)} h1,h2{color:var(--gruen);line-height:1.2} h1{font-size:1.6rem}
@@ -22,3 +22,4 @@ button.leise{background:var(--salbei);color:var(--gruen);font-weight:600}
 #teilen,#kopieren,#zuruecksetzen,#leeren{background:transparent;color:var(--fg);border:1.5px solid var(--muted);font-weight:400}
 input[type=checkbox]{accent-color:var(--gruen);width:1.15rem;height:1.15rem;flex:none;align-self:center}
 a.card{border-left:6px solid var(--honig);font-weight:600}
+@media (prefers-color-scheme:light){.card,li{box-shadow:0 1px 3px rgb(0 0 0 / .09)}}

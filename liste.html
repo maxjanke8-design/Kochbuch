@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=7">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=8">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1>Wochenliste</h1>
 <p class="hint" id="leer">Noch leer. Öffne ein Rezept und tippe auf „Zur Wochenliste hinzufügen“.</p>
@@ -12,8 +12,8 @@
 <p class="hint" id="status" role="status"></p>
 <p class="hint"><a href="hilfe.html">„In Erinnerungen speichern“ einrichten</a></p>
 </div>
-<script src="rezepte.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="rezepte.js?v=8"></script>
+<script src="app.js?v=8"></script>
 <script>
 let posten = [];
 const liste = () => posten.filter(p => !laden("wochehaken", {})[p.key]).map(p => text(p.menge, p.einheit, p.name)).join("\n");
