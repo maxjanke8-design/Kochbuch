@@ -23,3 +23,7 @@ button.leise{background:var(--salbei);color:var(--gruen);font-weight:600}
 input[type=checkbox]{accent-color:var(--gruen);width:1.15rem;height:1.15rem;flex:none;align-self:center}
 a.card{border-left:6px solid var(--honig);font-weight:600}
 @media (prefers-color-scheme:light){.card,li{box-shadow:0 1px 3px rgb(0 0 0 / .09)}}
+.reihe{display:flex;align-items:center;gap:.5rem}
+.reihe>a,.reihe>label{flex:1}
+button.weg{background:transparent;color:var(--muted);min-width:2.75rem;min-height:2.75rem;padding:0}
+li.reihe{padding-block:.25rem;padding-right:.25rem}
