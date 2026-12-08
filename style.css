@@ -3,6 +3,7 @@
 body{font:17px/1.5 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:32rem;margin:0 auto;padding:1.25rem}
 a{color:var(--accent)} h1{font-size:1.6rem;line-height:1.2}
 .card,li{background:var(--card);border-radius:12px;padding:.75rem 1rem;margin:.5rem 0;list-style:none}
+*{touch-action:manipulation} /* kein Zoom bei Doppeltippen */
 ul{padding:0} .card{display:block;text-decoration:none}
 .hint{color:var(--muted);font-size:.85rem}
 .stepper{display:flex;align-items:center;gap:1rem}

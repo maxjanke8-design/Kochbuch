@@ -1,9 +1,9 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=2">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1 id="name"></h1>
 <div class="stepper"><button id="minus" aria-label="weniger">−</button><strong id="anzahl"></strong><button id="plus" aria-label="mehr">+</button></div>
 <ul id="zutaten"></ul>
-<div class="actions"><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
+<div class="actions"><button id="erinnern">In Erinnerungen speichern</button><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
 <p class="hint" id="status">Abgehakte Zutaten hast du schon zu Hause, sie kommen nicht auf die Liste.</p>
 <p class="hint">Beispielmengen, noch nicht das echte Rezept.</p>
 <script src="rezepte.js"></script>
@@ -33,6 +33,11 @@ if (r) {
   $("minus").onclick = () => { if (n > 1) { n--; zeigen(); } };
   $("plus").onclick = () => { n++; zeigen(); };
   $("kopieren").onclick = kopieren;
+  // Startet den Kurzbefehl "Einkaufsliste" auf dem iPhone: ein Eintrag pro Zeile
+  $("erinnern").onclick = () => {
+    if (!liste()) { $("status").textContent = "Alles schon zu Hause."; return; }
+    location.href = "shortcuts://run-shortcut?name=Einkaufsliste&input=text&text=" + encodeURIComponent(liste());
+  };
   $("teilen").onclick = () => navigator.share ? navigator.share({text: liste()}).catch(() => {}) : kopieren();
   zeigen();
 } else {
