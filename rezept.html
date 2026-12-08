@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=2">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=3">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1 id="name"></h1>
 <div class="stepper"><button id="minus" aria-label="weniger">−</button><strong id="anzahl"></strong><button id="plus" aria-label="mehr">+</button></div>
@@ -39,6 +39,11 @@ if (r) {
     location.href = "shortcuts://run-shortcut?name=Einkaufsliste&input=text&text=" + encodeURIComponent(liste());
   };
   $("teilen").onclick = () => navigator.share ? navigator.share({text: liste()}).catch(() => {}) : kopieren();
+  // iPhone: Doppeltippen-Zoom bei Plus/Minus unterdrücken, jeder Tipp zählt einmal
+  document.querySelector(".stepper").addEventListener("touchend", e => {
+    e.preventDefault();
+    e.target.closest("button")?.click();
+  }, {passive: false});
   zeigen();
 } else {
   $("name").textContent = "Rezept nicht gefunden";
