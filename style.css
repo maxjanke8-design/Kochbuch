@@ -14,3 +14,4 @@ button{font:inherit;border:0;border-radius:10px;padding:.7rem 1.1rem;background:
 label{display:flex;gap:.75rem} input:checked+span{text-decoration:line-through;color:var(--muted)}
 button.leise{background:var(--card);color:var(--accent)}
 [hidden]{display:none!important}
+.knopf{display:block;box-sizing:border-box;width:100%;margin:.35rem 0;padding:.7rem 1.1rem;border:2px solid var(--accent);border-radius:10px;text-align:center;text-decoration:none;font-weight:600}

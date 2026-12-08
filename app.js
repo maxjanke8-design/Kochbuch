@@ -60,3 +60,9 @@ function zeileMitHaken(beschriftung, an, beiAenderung) {
   c.onchange = () => beiAenderung(c.checked);
   l.append(c, s); li.append(l); return li;
 }
+
+// Anzahl der gesammelten Rezepte auf dem Wochenlisten-Knopf anzeigen
+function wochenzahl() {
+  const woche = laden("woche", {}), n = REZEPTE.filter(r => r.id in woche).length;
+  for (const a of document.querySelectorAll(".wochenlink")) a.textContent = "Wochenliste ansehen" + (n ? " (" + n + ")" : "");
+}
