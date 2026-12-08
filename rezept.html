@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=5">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=6">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1 id="name"></h1>
 <div id="inhalt">
@@ -6,14 +6,21 @@
 <ul id="zutaten"></ul>
 <p class="hint">Abgehakte Zutaten hast du schon zu Hause, sie kommen nicht auf die Liste.</p>
 <button class="leise" id="zuruecksetzen">Auswahl zurücksetzen</button>
-<div class="actions"><button id="erinnern">In Erinnerungen speichern</button><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
-<div class="actions"><button class="leise" id="sammeln"></button><a class="knopf wochenlink" href="liste.html">Wochenliste ansehen</a></div>
+<div class="actions">
+<button id="erinnern">In Erinnerungen speichern</button>
+<button class="leise" id="sammeln"></button>
+<a class="knopf wochenlink" href="liste.html">Wochenliste ansehen</a>
+</div>
+<div class="actions abstand">
+<button id="teilen">Einkaufsliste teilen</button>
+<button id="kopieren">Liste kopieren</button>
+</div>
 <p class="hint" id="status" role="status"></p>
 <p class="hint"><a href="hilfe.html">„In Erinnerungen speichern“ einrichten</a></p>
 <p class="hint">Beispielmengen, noch nicht das echte Rezept.</p>
 </div>
-<script src="rezepte.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="rezepte.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script>
 const r = REZEPTE.find(x => x.id === new URLSearchParams(location.search).get("id"));
 if (r) {
