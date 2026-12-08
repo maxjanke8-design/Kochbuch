@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=9">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unser Kochbuch</title><link rel="stylesheet" href="style.css?v=10">
 <p><a href="index.html">← Alle Rezepte</a></p>
 <h1>Wochenliste</h1>
 <p class="hint" id="leer">Noch leer. Öffne ein Rezept und tippe auf „Zur Wochenliste hinzufügen“.</p>
@@ -6,18 +6,17 @@
 <div id="rezepte"></div>
 <h2>Einkaufen</h2>
 <ul id="zutaten"></ul>
-<button class="leise" id="zurueck" hidden></button>
-<p class="hint">Abgehakte Zutaten kommen nicht auf die Liste. Mit ✕ löschst du ein Rezept oder eine Zutat. Personenzahl änderst du im jeweiligen Rezept.</p>
+<p class="hint">Abgehakte Zutaten kommen nicht auf die Liste. Mit ✕ löschst du ein Rezept. Personenzahl änderst du im jeweiligen Rezept.</p>
 <div class="actions"><button id="erinnern">In Erinnerungen speichern</button><button id="teilen">Einkaufsliste teilen</button><button id="kopieren">Liste kopieren</button></div>
 <div class="actions"><button class="leise" id="leeren">Wochenliste leeren</button></div>
 <p class="hint" id="status" role="status"></p>
 <p class="hint"><a href="hilfe.html">„In Erinnerungen speichern“ einrichten</a></p>
 </div>
-<script src="rezepte.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="rezepte.js?v=10"></script>
+<script src="app.js?v=10"></script>
 <script>
 let posten = [];
-const liste = () => posten.filter(p => !laden("wochehaken", {})[p.key] && !laden("wocheweg", {})[p.key]).map(p => text(p.menge, p.einheit, p.name)).join("\n");
+const liste = () => posten.filter(p => !laden("wochehaken", {})[p.key]).map(p => text(p.menge, p.einheit, p.name)).join("\n");
 function loeschKnopf(was, aktion) {
   const b = document.createElement("button");
   b.className = "weg"; b.textContent = "✕"; b.setAttribute("aria-label", was + " löschen"); b.onclick = aktion;
@@ -47,29 +46,16 @@ function zeigen() {
     }));
     return reihe;
   }));
-  // Merker zu Zutaten, die nicht mehr vorkommen, verfallen
-  for (const key of ["wochehaken", "wocheweg"])
-    sichern(key, Object.fromEntries(Object.entries(laden(key, {})).filter(([k]) => summe.has(k))));
-  const haken = laden("wochehaken", {}), weg = laden("wocheweg", {});
-  $("zutaten").replaceChildren(...posten.filter(p => !weg[p.key]).map(p => {
-    const beschriftung = text(p.menge, p.einheit, p.name);
-    const li = zeileMitHaken(beschriftung, !!haken[p.key], an => {
-      const h = laden("wochehaken", {}); h[p.key] = an; sichern("wochehaken", h);
-    });
-    li.className = "reihe";
-    li.append(loeschKnopf(beschriftung, () => {
-      const w = laden("wocheweg", {}); w[p.key] = true; sichern("wocheweg", w); zeigen();
-    }));
-    return li;
-  }));
-  const anzahl = posten.filter(p => weg[p.key]).length;
-  $("zurueck").hidden = !anzahl;
-  $("zurueck").textContent = "Gelöschte Zutaten zurückholen (" + anzahl + ")";
+  // Haken zu Zutaten, die nicht mehr vorkommen, verfallen
+  sichern("wochehaken", Object.fromEntries(Object.entries(laden("wochehaken", {})).filter(([k]) => summe.has(k))));
+  const haken = laden("wochehaken", {});
+  $("zutaten").replaceChildren(...posten.map(p => zeileMitHaken(text(p.menge, p.einheit, p.name), !!haken[p.key], an => {
+    const h = laden("wochehaken", {}); h[p.key] = an; sichern("wochehaken", h);
+  })));
 }
-$("zurueck").onclick = () => { sichern("wocheweg", {}); zeigen(); };
 $("leeren").onclick = () => {
   if (!confirm("Wochenliste wirklich leeren?")) return;
-  sichern("woche", {}); sichern("wochehaken", {}); sichern("wocheweg", {}); zeigen();
+  sichern("woche", {}); sichern("wochehaken", {}); zeigen();
 };
 ausgeben(liste);
 addEventListener("pageshow", zeigen);
